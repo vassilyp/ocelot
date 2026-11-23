@@ -4,6 +4,9 @@ import "core:mem"
 import "gpu"
 import sdl "vendor:sdl3"
 
+vertex_file :: string(#load("shaders/compiled/triangle.vert.msl"))
+fragment_file :: string(#load("shaders/compiled/triangle.frag.msl"))
+
 main :: proc() {
 	when ODIN_DEBUG {
 		track: mem.Tracking_Allocator
@@ -17,11 +20,7 @@ main :: proc() {
 	renderer := gpu.init_renderer()
 	defer gpu.destroy_renderer(&renderer)
 
-	pipeline := gpu.init_pipeline(
-		&renderer,
-		"shaders/compiled/triangle.vert.msl",
-		"shaders/compiled/triangle.frag.msl",
-	)
+	pipeline := gpu.init_pipeline(&renderer, vertex_file, fragment_file)
 	defer gpu.destroy_pipeline(&renderer, &pipeline)
 
 	// "GAME CODE"

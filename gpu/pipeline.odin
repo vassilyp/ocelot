@@ -9,10 +9,10 @@ Pipeline :: struct {
 }
 
 init_pipeline :: proc(renderer: ^Renderer, vertex_file, fragment_file: string) -> Pipeline {
-	vertex_shader, vert_err := load_shader(renderer.device, vertex_file, 0, 0, 0, 0)
+	vertex_shader, vert_err := load_shader(renderer.device, vertex_file, .VERTEX, 0, 0, 0, 0)
 	fmt.assertf(vert_err == Error.None, "Load shader failed: %v", vert_err)
 
-	fragment_shader, frag_err := load_shader(renderer.device, fragment_file, 0, 0, 0, 0)
+	fragment_shader, frag_err := load_shader(renderer.device, fragment_file, .FRAGMENT, 0, 0, 0, 0)
 	fmt.assertf(frag_err == Error.None, "Load shader failed: %v", frag_err)
 
 	vertex_buffer_description := []sdl.GPUVertexBufferDescription {
