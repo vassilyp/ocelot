@@ -1,4 +1,4 @@
-package main
+package gpu
 
 import "core:os"
 import "core:path/filepath"
