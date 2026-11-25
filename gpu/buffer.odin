@@ -9,7 +9,7 @@ Buffer :: struct {
 	num_vertices: u32,
 }
 
-upload_buffer :: proc(renderer: ^Renderer, vertices: []Vertex) -> Buffer {
+buffer_upload :: proc(renderer: ^Renderer, vertices: []Vertex) -> Buffer {
 	num_vertices := len(vertices)
 
 	vertices_size := u32(num_vertices * size_of(Vertex))
@@ -55,4 +55,8 @@ upload_buffer :: proc(renderer: ^Renderer, vertices: []Vertex) -> Buffer {
 	sdl.ReleaseGPUTransferBuffer(renderer.device, transfer_buffer)
 
 	return Buffer{buffer = vertex_buffer, num_vertices = u32(num_vertices)}
+}
+
+buffer_destroy :: proc(renderer: ^Renderer, buffer: ^Buffer) {
+	sdl.ReleaseGPUBuffer(renderer.device, buffer.buffer)
 }

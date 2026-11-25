@@ -9,7 +9,7 @@ Frame :: struct {
 	render_pass:       ^sdl.GPURenderPass,
 }
 
-begin_frame :: proc(renderer: ^Renderer, pipeline: ^Pipeline, clear_color: Color) -> Frame {
+frame_begin :: proc(renderer: ^Renderer, pipeline: ^Pipeline, clear_color: Color) -> Frame {
 	command_buffer := sdl.AcquireGPUCommandBuffer(renderer.device)
 	fmt.assertf(command_buffer != nil, "AcquireGPUCommandBuffer failed: %s", sdl.GetError())
 
@@ -43,14 +43,14 @@ begin_frame :: proc(renderer: ^Renderer, pipeline: ^Pipeline, clear_color: Color
 	}
 }
 
-draw_buffer :: proc(frame: ^Frame, vertex_buffer: ^Buffer) {
+buffer_draw :: proc(frame: ^Frame, vertex_buffer: ^Buffer) {
 	bindings := []sdl.GPUBufferBinding{{buffer = vertex_buffer.buffer, offset = 0}}
 	sdl.BindGPUVertexBuffers(frame.render_pass, 0, raw_data(bindings), 1)
 
 	sdl.DrawGPUPrimitives(frame.render_pass, vertex_buffer.num_vertices, 1, 0, 0)
 }
 
-end_frame :: proc(frame: ^Frame) {
+frame_end :: proc(frame: ^Frame) {
 	sdl.EndGPURenderPass(frame.render_pass)
 	fmt.assertf(
 		sdl.SubmitGPUCommandBuffer(frame.command_buffer),

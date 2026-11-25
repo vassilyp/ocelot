@@ -11,7 +11,7 @@ Renderer :: struct {
 	window: ^sdl.Window,
 }
 
-init_renderer :: proc() -> Renderer {
+renderer_init :: proc() -> Renderer {
 	init_ok := sdl.Init({.VIDEO})
 	fmt.assertf(init_ok, "Init failed: %s", sdl.GetError())
 
@@ -35,7 +35,7 @@ init_renderer :: proc() -> Renderer {
 	return Renderer{device = gpu_device, window = window}
 }
 
-destroy_renderer :: proc(renderer: ^Renderer) {
+renderer_destroy :: proc(renderer: ^Renderer) {
 	sdl.ReleaseWindowFromGPUDevice(renderer.device, renderer.window)
 	sdl.DestroyGPUDevice(renderer.device)
 	sdl.DestroyWindow(renderer.window)
