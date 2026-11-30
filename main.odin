@@ -1,11 +1,13 @@
 package main
 
-import _ "core:image/png"
 import "core:mem"
 import "gpu"
 
-vertex_file :: string(#load("shaders/compiled/triangle.vert.msl"))
-fragment_file :: string(#load("shaders/compiled/triangle.frag.msl"))
+// triangle_vertex_file :: string(#load("shaders/compiled/triangle.vert.msl"))
+// triangle_fragment_file :: string(#load("shaders/compiled/triangle.frag.msl"))
+
+image_vertex_file :: string(#load("shaders/compiled/dog.vert.msl"))
+image_fragment_file :: string(#load("shaders/compiled/dog.frag.msl"))
 
 main :: proc() {
 	when ODIN_DEBUG {
@@ -20,50 +22,52 @@ main :: proc() {
 	renderer := gpu.renderer_init()
 	defer gpu.renderer_destroy(&renderer)
 
-	pipeline := gpu.pipeline_init(&renderer, vertex_file, fragment_file)
-	defer gpu.pipeline_destroy(&renderer, &pipeline)
+	// IMAGE STUFF
 
-	vertices := [3]gpu.Vertex {
-		{position = {x = -1.0, y = -1.0, z = 0.0}},
-		{position = {x = 0.0, y = 1.0, z = 0.0}},
-		{position = {x = 1.0, y = -1.0, z = 0.0}},
-	}
-	vertex_buffer := gpu.buffer_upload(&renderer, vertices[:])
-	defer gpu.buffer_destroy(&renderer, &vertex_buffer)
-
-	// do image stuff
-
-	filepath := "./images/test.png"
-	texture := gpu.texture_create(&renderer, filepath)
+	texture := gpu.texture_upload(&renderer, "./images/test.png")
 	defer gpu.texture_destroy(&renderer, &texture)
 
+	image_pipeline := gpu.pipeline_init(
+		&renderer,
+		image_vertex_file,
+		image_fragment_file,
+		gpu.ShaderInfo{},
+		gpu.ShaderInfo{1, 0, 0, 0},
+	)
+	defer gpu.pipeline_destroy(&renderer, &image_pipeline)
+
 	clear_color := gpu.Color{0.0, 0.0, 0.0, 1.0}
-	event: gpu.Event
+
+	vertices := [6]gpu.Vertex {
+		// bottom left triangle
+		{position = {x = -1.0, y = -1.0, z = 0.0}, uv = {x = 0, y = 1}}, // BL
+		{position = {x = -1.0, y = 1.0, z = 0.0}, uv = {x = 0, y = 0}}, // TL
+		{position = {x = 1.0, y = -1.0, z = 0.0}, uv = {x = 1, y = 1}}, // BR
+		// top right triangle
+		{position = {x = 1.0, y = -1.0, z = 0.0}, uv = {x = 1, y = 1}}, // BR
+		{position = {x = -1.0, y = 1.0, z = 0.0}, uv = {x = 0, y = 0}}, // TL
+		{position = {x = 1.0, y = 1.0, z = 0.0}, uv = {x = 1, y = 0}}, // TR
+	}
+	vertex_buffer := gpu.buffer_upload(&renderer, vertices[:], &texture)
+	defer gpu.buffer_destroy(&renderer, &vertex_buffer)
 
 	game_loop: for {
-		// TODO use getkeyboardstate instead
-		for gpu.event_poll(&event) {
-			if event.type == .QUIT {
-				break game_loop
-			}
-
-			if event.type == .KEY_DOWN {
-				#partial switch event.key.scancode {
-				case .ESCAPE:
-					break game_loop
-				case .UP:
-					clear_color = gpu.Color{1.0, 0.0, 0.0, 1.0}
-				}
-			} else if event.type == .KEY_UP {
-				#partial switch event.key.scancode {
-				case .UP:
-					clear_color = gpu.Color{0.0, 0.0, 0.0, 1.0}
-				}
-			}
+		if !gpu.is_running() {
+			break game_loop
 		}
 
-		frame := gpu.frame_begin(&renderer, &pipeline, clear_color)
-		gpu.buffer_draw(&frame, &vertex_buffer)
+		if gpu.is_key_down(.UP) {
+			clear_color = gpu.Color{1.0, 0.0, 0.0, 1.0}
+		} else {
+			clear_color = gpu.Color{0.0, 0.0, 0.0, 1.0}
+		}
+
+		if gpu.is_key_down(.ESCAPE) {
+			break game_loop
+		}
+
+		frame := gpu.frame_begin(&renderer, &image_pipeline, clear_color)
+		gpu.sprite_draw(&frame, &vertex_buffer, &texture)
 		gpu.frame_end(&frame)
 	}
 }

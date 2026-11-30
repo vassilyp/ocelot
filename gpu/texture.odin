@@ -1,34 +1,86 @@
 package gpu
 
 import "core:fmt"
+import "core:mem"
 import "core:strings"
 import sdl "vendor:sdl3"
-import sdlimg "vendor:sdl3/image"
 
 Texture :: struct {
 	texture: ^sdl.GPUTexture,
 	sampler: ^sdl.GPUSampler,
+	width:   u32,
+	height:  u32,
 }
 
-texture_create :: proc(renderer: ^Renderer, filename: string) -> Texture {
+texture_upload :: proc(renderer: ^Renderer, filename: string) -> Texture {
+	surface := sdl.LoadPNG(strings.clone_to_cstring(filename, context.temp_allocator))
+	fmt.assertf(surface != nil, "couldn't create surface: %s", sdl.GetError())
+
+	width := u32(surface.w)
+	height := u32(surface.h)
+
+	texture := sdl.CreateGPUTexture(
+	renderer.device,
+	{
+		type                 = .D2, /**< The base dimensionality of the texture. */
+		format               = .R8G8B8A8_UNORM, /**< The pixel format of the texture. */
+		usage                = {
+			.SAMPLER,
+		}, /**< How the texture is intended to be used by the client. */
+		width                = width, /**< The width of the texture. */
+		height               = height, /**< The height of the texture. */
+		layer_count_or_depth = 1, /**< The layer count or depth of the texture. This value is treated as a layer count on 2D array textures, and as a depth value on 3D textures. */
+		num_levels           = 1, /**< The number of mip levels in the texture. */
+	},
+	)
+	fmt.assertf(texture != nil, "couldn't create texture: %s", sdl.GetError())
+
+	transfer_buffer := sdl.CreateGPUTransferBuffer(
+		renderer.device,
+		{usage = .UPLOAD, size = width * height * 4},
+	)
+	fmt.assertf(transfer_buffer != nil, "couldn't create transfer buffer: %s", sdl.GetError())
+
+	transfer_buffer_address := sdl.MapGPUTransferBuffer(renderer.device, transfer_buffer, false)
+	fmt.assertf(transfer_buffer_address != nil, "couldn't map transfer buffer: %s", sdl.GetError())
+
+	mem.copy(transfer_buffer_address, surface.pixels, int(width * height * 4))
+
+	sdl.UnmapGPUTransferBuffer(renderer.device, transfer_buffer)
+
 	command_buffer := sdl.AcquireGPUCommandBuffer(renderer.device)
 	fmt.assertf(command_buffer != nil, "couldn't acquire command buffer: %s", sdl.GetError())
 
 	copy_pass := sdl.BeginGPUCopyPass(command_buffer)
 	fmt.assertf(copy_pass != nil, "couldn't begin copy pass: %s", sdl.GetError())
-	// TODO defer delete
 
-	// sdl.LoadPNG
-
-	image_width, image_height: i32 = 0, 0
-	texture := sdlimg.LoadGPUTexture(
-		renderer.device,
+	sdl.UploadToGPUTexture(
 		copy_pass,
-		strings.clone_to_cstring(filename, context.temp_allocator),
-		&image_width,
-		&image_height,
+		{
+			transfer_buffer = transfer_buffer, /**< The transfer buffer used in the transfer operation. */
+			pixels_per_row  = width, /**< The number of pixels from one row to the next. */
+			rows_per_layer  = height, /**< The number of rows from one layer/depth-slice to the next. */
+		},
+		{
+			texture   = texture, /**< The texture used in the copy operation. */
+			mip_level = 0, /**< The mip level index to transfer. */
+			w         = width, /**< The width of the region. */
+			h         = height, /**< The height of the region. */
+			d         = 1, /**< The depth of the region. DO NOT LEAVE 0 */
+		},
+		false, // cycling optimization -> leave false
 	)
-	fmt.assertf(texture != nil, "couldn't load gpu texture: %s", sdl.GetError())
+
+	sdl.EndGPUCopyPass(copy_pass)
+
+	fmt.assertf(
+		sdl.SubmitGPUCommandBuffer(command_buffer),
+		"couldn't submit command buffer: %s",
+		sdl.GetError(),
+	)
+
+	sdl.ReleaseGPUTransferBuffer(renderer.device, transfer_buffer)
+	sdl.DestroySurface(surface)
 
 	sampler := sdl.CreateGPUSampler(
 	renderer.device,
@@ -41,9 +93,10 @@ texture_create :: proc(renderer: ^Renderer, filename: string) -> Texture {
 	},
 	)
 
-	return Texture{texture = texture, sampler = sampler}
+	return Texture{texture = texture, sampler = sampler, width = width, height = height}
 }
 
 texture_destroy :: proc(renderer: ^Renderer, texture: ^Texture) {
 	sdl.ReleaseGPUTexture(renderer.device, texture.texture)
+	sdl.ReleaseGPUSampler(renderer.device, texture.sampler)
 }

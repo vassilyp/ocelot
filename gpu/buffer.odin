@@ -9,7 +9,7 @@ Buffer :: struct {
 	num_vertices: u32,
 }
 
-buffer_upload :: proc(renderer: ^Renderer, vertices: []Vertex) -> Buffer {
+buffer_upload :: proc(renderer: ^Renderer, vertices: []Vertex, texture: ^Texture) -> Buffer {
 	num_vertices := len(vertices)
 
 	vertices_size := u32(num_vertices * size_of(Vertex))
@@ -19,7 +19,6 @@ buffer_upload :: proc(renderer: ^Renderer, vertices: []Vertex) -> Buffer {
 		{usage = {.VERTEX}, size = vertices_size},
 	)
 	fmt.assertf(vertex_buffer != nil, "couldn't create gpu buffer: %s", sdl.GetError())
-	defer sdl.ReleaseGPUBuffer(renderer.device, vertex_buffer)
 
 	transfer_buffer := sdl.CreateGPUTransferBuffer(
 		renderer.device,

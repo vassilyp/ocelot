@@ -8,18 +8,38 @@ Pipeline :: struct {
 	pipeline: ^sdl.GPUGraphicsPipeline,
 }
 
-pipeline_init :: proc(renderer: ^Renderer, vertex_file, fragment_file: string) -> Pipeline {
-	vertex_shader, vert_err := shader_create(renderer.device, vertex_file, .VERTEX, 0, 0, 0, 0)
+ShaderInfo :: struct {
+	sampler_count:         u32,
+	uniform_buffer_count:  u32,
+	storage_buffer_count:  u32,
+	storage_texture_count: u32,
+}
+
+pipeline_init :: proc(
+	renderer: ^Renderer,
+	vertex_file, fragment_file: string,
+	vertex_shader_info: ShaderInfo,
+	fragment_shader_info: ShaderInfo,
+) -> Pipeline {
+	vertex_shader, vert_err := shader_create(
+		renderer.device,
+		vertex_file,
+		.VERTEX,
+		vertex_shader_info.sampler_count,
+		vertex_shader_info.uniform_buffer_count,
+		vertex_shader_info.storage_buffer_count,
+		vertex_shader_info.storage_texture_count,
+	)
 	fmt.assertf(vert_err == Error.None, "Load shader failed: %v", vert_err)
 
 	fragment_shader, frag_err := shader_create(
 		renderer.device,
 		fragment_file,
 		.FRAGMENT,
-		0,
-		0,
-		0,
-		0,
+		fragment_shader_info.sampler_count,
+		fragment_shader_info.uniform_buffer_count,
+		fragment_shader_info.storage_buffer_count,
+		fragment_shader_info.storage_texture_count,
 	)
 	fmt.assertf(frag_err == Error.None, "Load shader failed: %v", frag_err)
 
@@ -31,7 +51,18 @@ pipeline_init :: proc(renderer: ^Renderer, vertex_file, fragment_file: string) -
 		{location = 1, buffer_slot = 0, format = .FLOAT2, offset = size_of(Vector3)},
 	}
 	color_target_descriptions := []sdl.GPUColorTargetDescription {
-		{format = sdl.GetGPUSwapchainTextureFormat(renderer.device, renderer.window)},
+		{
+			format = sdl.GetGPUSwapchainTextureFormat(renderer.device, renderer.window),
+			blend_state = {
+				enable_blend = true,
+				src_color_blendfactor = .SRC_ALPHA,
+				dst_color_blendfactor = .ONE_MINUS_SRC_ALPHA,
+				color_blend_op = .ADD,
+				alpha_blend_op = .ADD,
+				src_alpha_blendfactor = .SRC_ALPHA,
+				dst_alpha_blendfactor = .ONE_MINUS_SRC_ALPHA,
+			},
+		},
 	}
 
 	pipeline_create_info := sdl.GPUGraphicsPipelineCreateInfo {
