@@ -9,7 +9,7 @@ Buffer :: struct {
 	num_vertices: u32,
 }
 
-buffer_upload :: proc(renderer: ^Renderer, vertices: []Vertex, texture: ^Texture) -> Buffer {
+buffer_upload :: proc(renderer: ^Renderer, vertices: []Vertex) -> Buffer {
 	num_vertices := len(vertices)
 
 	vertices_size := u32(num_vertices * size_of(Vertex))

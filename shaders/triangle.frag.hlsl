@@ -13,5 +13,3 @@ Output main(Input input) {
 
     return output;
 };
-
-

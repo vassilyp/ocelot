@@ -50,6 +50,7 @@ pipeline_init :: proc(
 		{location = 0, buffer_slot = 0, format = .FLOAT3, offset = 0},
 		{location = 1, buffer_slot = 0, format = .FLOAT2, offset = size_of(Vector3)},
 	}
+	// TODO figure out blend_state etc. here
 	color_target_descriptions := []sdl.GPUColorTargetDescription {
 		{
 			format = sdl.GetGPUSwapchainTextureFormat(renderer.device, renderer.window),
