@@ -3,11 +3,8 @@ package main
 import "core:mem"
 import "gpu"
 
-// triangle_vertex_file :: string(#load("shaders/compiled/triangle.vert.msl"))
-// triangle_fragment_file :: string(#load("shaders/compiled/triangle.frag.msl"))
-
-image_vertex_file :: string(#load("shaders/compiled/dog.vert.msl"))
-image_fragment_file :: string(#load("shaders/compiled/dog.frag.msl"))
+image_vertex_file :: string(#load("shaders/compiled/textured_quad.vert.msl"))
+image_fragment_file :: string(#load("shaders/compiled/textured_quad.frag.msl"))
 
 main :: proc() {
 	when ODIN_DEBUG {
@@ -48,7 +45,7 @@ main :: proc() {
 		{position = {x = -1.0, y = 1.0, z = 0.0}, uv = {x = 0, y = 0}}, // TL
 		{position = {x = 1.0, y = 1.0, z = 0.0}, uv = {x = 1, y = 0}}, // TR
 	}
-	vertex_buffer := gpu.buffer_upload(&renderer, vertices[:], &texture)
+	vertex_buffer := gpu.buffer_upload(&renderer, vertices[:])
 	defer gpu.buffer_destroy(&renderer, &vertex_buffer)
 
 	game_loop: for {

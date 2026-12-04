@@ -1,0 +1,4 @@
+1. figure out coordinates so im not having to calculate xyz, uv by hand; DONE
+
+2. figure out index buffer or whatever so I don’t need 6 vertices;
+3. moving dog

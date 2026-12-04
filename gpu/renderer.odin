@@ -7,8 +7,9 @@ WINDOW_WIDTH :: 860
 WINDOW_HEIGHT :: 480
 
 Renderer :: struct {
-	device: ^sdl.GPUDevice,
-	window: ^sdl.Window,
+	device:            ^sdl.GPUDevice,
+	window:            ^sdl.Window,
+	window_dimensions: Vector2,
 }
 
 renderer_init :: proc() -> Renderer {
@@ -32,7 +33,11 @@ renderer_init :: proc() -> Renderer {
 	window_claimed := sdl.ClaimWindowForGPUDevice(gpu_device, window)
 	fmt.assertf(window_claimed, "ClaimWindowForGPUDevice failed: %s", sdl.GetError())
 
-	return Renderer{device = gpu_device, window = window}
+	return Renderer {
+		device = gpu_device,
+		window = window,
+		window_dimensions = {WINDOW_WIDTH, WINDOW_HEIGHT},
+	}
 }
 
 renderer_destroy :: proc(renderer: ^Renderer) {
