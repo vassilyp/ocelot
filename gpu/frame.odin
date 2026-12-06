@@ -9,7 +9,11 @@ Frame :: struct {
 	render_pass:       ^sdl.GPURenderPass,
 }
 
-frame_begin :: proc(renderer: ^Renderer, pipeline: ^Pipeline, clear_color: Color) -> Frame {
+frame_begin :: proc(
+	renderer: ^Renderer,
+	pipeline: ^Pipeline,
+	clear_color: Color = {0.0, 0.0, 0.0, 1.0},
+) -> Frame {
 	command_buffer := sdl.AcquireGPUCommandBuffer(renderer.device)
 	fmt.assertf(command_buffer != nil, "AcquireGPUCommandBuffer failed: %s", sdl.GetError())
 
@@ -56,16 +60,27 @@ buffer_draw :: proc(frame: ^Frame, vertex_buffer: ^Buffer) {
 	bindings := []sdl.GPUBufferBinding{{buffer = vertex_buffer.buffer, offset = 0}}
 	sdl.BindGPUVertexBuffers(frame.render_pass, 0, raw_data(bindings), u32(len(bindings)))
 
-	sdl.DrawGPUPrimitives(frame.render_pass, vertex_buffer.num_vertices, 1, 0, 0)
+	sdl.DrawGPUPrimitives(frame.render_pass, vertex_buffer.num_points, 1, 0, 0)
 }
 
-sprite_draw :: proc(frame: ^Frame, vertex_buffer: ^Buffer, texture: ^Texture) {
+sprite_draw :: proc(
+	frame: ^Frame,
+	vertex_buffer: ^Buffer,
+	index_buffer: ^Buffer,
+	texture: ^Texture,
+) {
 	sampler_binding := []sdl.GPUTextureSamplerBinding {
 		{texture = texture.texture, sampler = texture.sampler},
 	}
 
 	bindings := []sdl.GPUBufferBinding{{buffer = vertex_buffer.buffer, offset = 0}}
 	sdl.BindGPUVertexBuffers(frame.render_pass, 0, raw_data(bindings), u32(len(bindings)))
+
+	index_binding := sdl.GPUBufferBinding {
+		buffer = index_buffer.buffer,
+		offset = 0,
+	}
+	sdl.BindGPUIndexBuffer(frame.render_pass, index_binding, ._16BIT)
 
 	sdl.BindGPUFragmentSamplers(
 		frame.render_pass,
@@ -74,5 +89,5 @@ sprite_draw :: proc(frame: ^Frame, vertex_buffer: ^Buffer, texture: ^Texture) {
 		u32(len(bindings)),
 	)
 
-	sdl.DrawGPUPrimitives(frame.render_pass, vertex_buffer.num_vertices, 1, 0, 0)
+	sdl.DrawGPUIndexedPrimitives(frame.render_pass, index_buffer.num_points, 1, 0, 0, 0)
 }

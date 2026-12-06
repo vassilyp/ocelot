@@ -1,6 +1,5 @@
 package gpu
 
-// TODO: figure out this abstraction
 
 Rectangle :: struct {
 	x:      int,
@@ -9,35 +8,48 @@ Rectangle :: struct {
 	height: int,
 }
 
-rectangle_to_quad :: proc(
-	window_dimensions: Vector2,
-	x_start, y_start, width, height: int,
-) -> [4]Vertex {
+// Convert a game rectangle into a vertex buffer quad
+rectangle_to_quad :: proc(window_dimensions: Vector2, rectangle: Rectangle) -> [4]Vertex {
 
-	tl := Vector3 {
-		x = f32(x_start),
-		y = f32(y_start),
+	top_left := Vector3 {
+		x = f32(rectangle.x),
+		y = f32(rectangle.y),
 	}
-	uv1 := position_to_ndc(window_dimensions, tl)
-
-	tr := Vector3 {
-		x = f32(x_start + width),
-		y = f32(y_start),
+	ndc1 := position_to_ndc(window_dimensions, top_left)
+	uv1 := Vector2 {
+		x = 0.0,
+		y = 0.0,
 	}
-	uv2 := position_to_ndc(window_dimensions, tr)
 
-	bl := Vector3 {
-		x = f32(x_start),
-		y = f32(y_start + height),
+	top_right := Vector3 {
+		x = f32(rectangle.x + rectangle.width),
+		y = f32(rectangle.y),
 	}
-	uv3 := position_to_ndc(window_dimensions, bl)
-
-	br := Vector3 {
-		x = f32(x_start + width),
-		y = f32(y_start + height),
+	ndc2 := position_to_ndc(window_dimensions, top_right)
+	uv2 := Vector2 {
+		x = 1.0,
+		y = 0.0,
 	}
-	uv4 := position_to_ndc(window_dimensions, br)
 
+	bottom_left := Vector3 {
+		x = f32(rectangle.x),
+		y = f32(rectangle.y + rectangle.height),
+	}
+	ndc3 := position_to_ndc(window_dimensions, bottom_left)
+	uv3 := Vector2 {
+		x = 0.0,
+		y = 1.0,
+	}
 
-	return [4]Vertex{{tl, uv1}, {tr, uv2}, {bl, uv3}, {br, uv4}}
+	bottom_right := Vector3 {
+		x = f32(rectangle.x + rectangle.width),
+		y = f32(rectangle.y + rectangle.height),
+	}
+	ndc4 := position_to_ndc(window_dimensions, bottom_right)
+	uv4 := Vector2 {
+		x = 1.0,
+		y = 1.0,
+	}
+
+	return [4]Vertex{{ndc1, uv1}, {ndc2, uv2}, {ndc3, uv3}, {ndc4, uv4}}
 }

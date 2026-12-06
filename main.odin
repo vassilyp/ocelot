@@ -33,38 +33,36 @@ main :: proc() {
 	)
 	defer gpu.pipeline_destroy(&renderer, &image_pipeline)
 
-	clear_color := gpu.Color{0.0, 0.0, 0.0, 1.0}
-
-	vertices := [6]gpu.Vertex {
-		// bottom left triangle
-		{position = {x = -1.0, y = -1.0, z = 0.0}, uv = {x = 0, y = 1}}, // BL
-		{position = {x = -1.0, y = 1.0, z = 0.0}, uv = {x = 0, y = 0}}, // TL
-		{position = {x = 1.0, y = -1.0, z = 0.0}, uv = {x = 1, y = 1}}, // BR
-		// top right triangle
-		{position = {x = 1.0, y = -1.0, z = 0.0}, uv = {x = 1, y = 1}}, // BR
-		{position = {x = -1.0, y = 1.0, z = 0.0}, uv = {x = 0, y = 0}}, // TL
-		{position = {x = 1.0, y = 1.0, z = 0.0}, uv = {x = 1, y = 0}}, // TR
+	texture_rectangle := gpu.Rectangle {
+		x      = 0,
+		y      = 0,
+		width  = 800,
+		height = 600,
 	}
-	vertex_buffer := gpu.buffer_upload(&renderer, vertices[:])
+
+	// TODO all of this belongs in a 'draw rectangle sprite' call
+
+	vertices := gpu.rectangle_to_quad(renderer.window_dimensions, texture_rectangle)
+
+	vertex_buffer := gpu.buffer_vertex_upload(&renderer, vertices[:])
 	defer gpu.buffer_destroy(&renderer, &vertex_buffer)
+
+	index_vertices := [6]u16{0, 1, 2, 2, 1, 3}
+	index_buffer := gpu.buffer_index_upload(&renderer, index_vertices[:])
+
+	// end
 
 	game_loop: for {
 		if !gpu.is_running() {
 			break game_loop
 		}
 
-		if gpu.is_key_down(.UP) {
-			clear_color = gpu.Color{1.0, 0.0, 0.0, 1.0}
-		} else {
-			clear_color = gpu.Color{0.0, 0.0, 0.0, 1.0}
-		}
-
 		if gpu.is_key_down(.ESCAPE) {
 			break game_loop
 		}
 
-		frame := gpu.frame_begin(&renderer, &image_pipeline, clear_color)
-		gpu.sprite_draw(&frame, &vertex_buffer, &texture)
+		frame := gpu.frame_begin(&renderer, &image_pipeline)
+		gpu.sprite_draw(&frame, &vertex_buffer, &index_buffer, &texture)
 		gpu.frame_end(&frame)
 	}
 }

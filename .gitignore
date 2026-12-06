@@ -1,3 +1,5 @@
 ocelot.dSYM
 ocelot
 .DS_Store
+bin/
+.idea/
