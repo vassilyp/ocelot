@@ -74,7 +74,7 @@ sprite_draw :: proc(
 	}
 
 	bindings := []sdl.GPUBufferBinding{{buffer = vertex_buffer.buffer, offset = 0}}
-	sdl.BindGPUVertexBuffers(frame.render_pass, 0, raw_data(bindings), u32(len(bindings)))
+	sdl.BindGPUVertexBuffers(frame.render_pass, 0, raw_data(bindings), u32(len(sampler_binding)))
 
 	index_binding := sdl.GPUBufferBinding {
 		buffer = index_buffer.buffer,

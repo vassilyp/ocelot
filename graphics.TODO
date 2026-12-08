@@ -1,4 +1,7 @@
-1. figure out coordinates so im not having to calculate xyz, uv by hand; DONE
+COMPLETED:
+* figure out coordinates so im not having to calculate xyz, uv by hand; DONE
+* figure out index buffer or whatever so I don’t need 6 vertices; DONE
 
-2. figure out index buffer or whatever so I don’t need 6 vertices;
-3. moving dog
+* refactor draw commands to allow reusing textures;
+* moving dog;
+* convert world coordinates to ndc inside vertex shader;

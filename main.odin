@@ -49,10 +49,12 @@ main :: proc() {
 
 	index_vertices := [6]u16{0, 1, 2, 2, 1, 3}
 	index_buffer := gpu.buffer_index_upload(&renderer, index_vertices[:])
+	defer gpu.buffer_destroy(&renderer, &index_buffer)
 
 	// end
 
 	game_loop: for {
+		// NOTE: this call is needed to flush events
 		if !gpu.is_running() {
 			break game_loop
 		}
