@@ -6,8 +6,8 @@ import "core:slice"
 import sdl "vendor:sdl3"
 
 Buffer :: struct {
-	buffer:     ^sdl.GPUBuffer,
-	num_points: u32,
+	buffer:        ^sdl.GPUBuffer,
+	buffer_length: u32,
 }
 
 BufferUsage :: sdl.GPUBufferUsageFlag
@@ -15,14 +15,14 @@ BufferUsage :: sdl.GPUBufferUsageFlag
 buffer_vertex_upload :: proc(renderer: ^Renderer, vertices: []Vertex) -> Buffer {
 	buffer_bytes := slice.to_bytes(vertices)
 	buffer := buffer_upload(renderer, buffer_bytes, .VERTEX)
-	buffer.num_points = u32(len(vertices))
+	buffer.buffer_length = u32(len(vertices))
 	return buffer
 }
 
 buffer_index_upload :: proc(renderer: ^Renderer, indices: []u16) -> Buffer {
 	buffer_bytes := slice.to_bytes(indices)
 	buffer := buffer_upload(renderer, buffer_bytes, .INDEX)
-	buffer.num_points = u32(len(indices))
+	buffer.buffer_length = u32(len(indices))
 	return buffer
 }
 

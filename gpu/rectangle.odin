@@ -8,6 +8,7 @@ Rectangle :: struct {
 	height: int,
 }
 
+// TODO: this is more of a sprite thing + ndc will be in the shader!
 // Convert a game rectangle into a vertex buffer quad
 rectangle_to_quad :: proc(window_dimensions: Vector2, rectangle: Rectangle) -> [4]Vertex {
 

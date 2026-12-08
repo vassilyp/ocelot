@@ -29,7 +29,7 @@ texture_upload :: proc(renderer: ^Renderer, filename: string) -> Texture {
 		}, /**< How the texture is intended to be used by the client. */
 		width                = width, /**< The width of the texture. */
 		height               = height, /**< The height of the texture. */
-		layer_count_or_depth = 1, /**< The layer count or depth of the texture. This value is treated as a layer count on 2D array textures, and as a depth value on 3D textures. */
+		layer_count_or_depth = 1, /**< This value is treated as a layer count on 2D array textures, and as a depth value on 3D textures. */
 		num_levels           = 1, /**< The number of mip levels in the texture. */
 	},
 	)

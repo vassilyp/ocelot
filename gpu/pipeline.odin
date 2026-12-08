@@ -4,9 +4,7 @@ import "core:fmt"
 import sdl "vendor:sdl3"
 
 
-Pipeline :: struct {
-	pipeline: ^sdl.GPUGraphicsPipeline,
-}
+Pipeline :: sdl.GPUGraphicsPipeline
 
 ShaderInfo :: struct {
 	sampler_count:         u32,
@@ -15,12 +13,12 @@ ShaderInfo :: struct {
 	storage_texture_count: u32,
 }
 
-pipeline_init :: proc(
+pipeline_create :: proc(
 	renderer: ^Renderer,
 	vertex_file, fragment_file: string,
 	vertex_shader_info: ShaderInfo,
 	fragment_shader_info: ShaderInfo,
-) -> Pipeline {
+) -> ^Pipeline {
 	vertex_shader, vert_err := shader_create(
 		renderer.device,
 		vertex_file,
@@ -91,10 +89,10 @@ pipeline_init :: proc(
 	sdl.ReleaseGPUShader(renderer.device, vertex_shader)
 	sdl.ReleaseGPUShader(renderer.device, fragment_shader)
 
-	return Pipeline{pipeline = pipeline}
+	return pipeline
 }
 
 
 pipeline_destroy :: proc(renderer: ^Renderer, pipeline: ^Pipeline) {
-	sdl.ReleaseGPUGraphicsPipeline(renderer.device, pipeline.pipeline)
+	sdl.ReleaseGPUGraphicsPipeline(renderer.device, pipeline)
 }

@@ -16,7 +16,7 @@ main :: proc() {
 		defer report_leaks(track)
 	}
 
-	renderer := gpu.renderer_init()
+	renderer := gpu.renderer_create()
 	defer gpu.renderer_destroy(&renderer)
 
 	// IMAGE STUFF
@@ -24,14 +24,14 @@ main :: proc() {
 	texture := gpu.texture_upload(&renderer, "./images/test.png")
 	defer gpu.texture_destroy(&renderer, &texture)
 
-	image_pipeline := gpu.pipeline_init(
+	image_pipeline := gpu.pipeline_create(
 		&renderer,
 		image_vertex_file,
 		image_fragment_file,
 		gpu.ShaderInfo{},
 		gpu.ShaderInfo{1, 0, 0, 0},
 	)
-	defer gpu.pipeline_destroy(&renderer, &image_pipeline)
+	defer gpu.pipeline_destroy(&renderer, image_pipeline)
 
 	texture_rectangle := gpu.Rectangle {
 		x      = 0,
@@ -51,6 +51,12 @@ main :: proc() {
 	index_buffer := gpu.buffer_index_upload(&renderer, index_vertices[:])
 	defer gpu.buffer_destroy(&renderer, &index_buffer)
 
+	test_sprite := gpu.Sprite {
+		vertex_buffer = &vertex_buffer,
+		index_buffer  = &index_buffer,
+		texture       = &texture,
+	}
+
 	// end
 
 	game_loop: for {
@@ -63,8 +69,8 @@ main :: proc() {
 			break game_loop
 		}
 
-		frame := gpu.frame_begin(&renderer, &image_pipeline)
-		gpu.sprite_draw(&frame, &vertex_buffer, &index_buffer, &texture)
-		gpu.frame_end(&frame)
+		frame := gpu.frame_begin(&renderer)
+		sprite_queue := []gpu.Sprite{test_sprite}
+		gpu.frame_end(&frame, image_pipeline, sprite_queue)
 	}
 }

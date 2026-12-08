@@ -12,7 +12,7 @@ Renderer :: struct {
 	window_dimensions: Vector2,
 }
 
-renderer_init :: proc() -> Renderer {
+renderer_create :: proc() -> Renderer {
 	init_ok := sdl.Init({.VIDEO})
 	fmt.assertf(init_ok, "Init failed: %s", sdl.GetError())
 
