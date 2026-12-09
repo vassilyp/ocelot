@@ -44,17 +44,17 @@ main :: proc() {
 
 	vertices := gpu.rectangle_to_quad(renderer.window_dimensions, texture_rectangle)
 
-	vertex_buffer := gpu.buffer_vertex_upload(&renderer, vertices[:])
+	vertex_buffer := gpu.buffer_vertex_create(&renderer, vertices[:])
 	defer gpu.buffer_destroy(&renderer, &vertex_buffer)
 
 	index_vertices := [6]u16{0, 1, 2, 2, 1, 3}
-	index_buffer := gpu.buffer_index_upload(&renderer, index_vertices[:])
+	index_buffer := gpu.buffer_index_create(&renderer, index_vertices[:])
 	defer gpu.buffer_destroy(&renderer, &index_buffer)
 
 	test_sprite := gpu.Sprite {
-		vertex_buffer = &vertex_buffer,
-		index_buffer  = &index_buffer,
-		texture       = &texture,
+		vertex_buffer = vertex_buffer,
+		index_buffer  = index_buffer,
+		texture       = texture,
 	}
 
 	// end
@@ -68,6 +68,9 @@ main :: proc() {
 		if gpu.is_key_down(.ESCAPE) {
 			break game_loop
 		}
+		//       else if gpu.is_key_down(.LEFT) {
+		// 	test
+		// }
 
 		frame := gpu.frame_begin(&renderer)
 		sprite_queue := []gpu.Sprite{test_sprite}

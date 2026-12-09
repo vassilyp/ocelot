@@ -6,10 +6,10 @@ import "core:strings"
 import sdl "vendor:sdl3"
 
 Texture :: struct {
-	texture: ^sdl.GPUTexture,
-	sampler: ^sdl.GPUSampler,
-	width:   u32,
-	height:  u32,
+	gpu_texture: ^sdl.GPUTexture,
+	gpu_sampler: ^sdl.GPUSampler,
+	width:       u32,
+	height:      u32,
 }
 
 texture_upload :: proc(renderer: ^Renderer, filename: string) -> Texture {
@@ -93,10 +93,10 @@ texture_upload :: proc(renderer: ^Renderer, filename: string) -> Texture {
 	},
 	)
 
-	return Texture{texture = texture, sampler = sampler, width = width, height = height}
+	return Texture{gpu_texture = texture, gpu_sampler = sampler, width = width, height = height}
 }
 
 texture_destroy :: proc(renderer: ^Renderer, texture: ^Texture) {
-	sdl.ReleaseGPUTexture(renderer.device, texture.texture)
-	sdl.ReleaseGPUSampler(renderer.device, texture.sampler)
+	sdl.ReleaseGPUTexture(renderer.device, texture.gpu_texture)
+	sdl.ReleaseGPUSampler(renderer.device, texture.gpu_sampler)
 }

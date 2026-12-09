@@ -4,10 +4,11 @@ COMPLETED
 
 CURRENT
 
-* refactor draw commands to allow reusing textures;
+* better sprite_draw: don't abuse buffer_upload
 
 
 FUTURE
 
 * moving dog;
 * convert world coordinates to ndc inside vertex shader;
+* sprite batching;

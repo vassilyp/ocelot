@@ -14,3 +14,10 @@ Vertex :: struct {
 	position: Vector3,
 	uv:       Vector2,
 }
+
+Rectangle :: struct {
+	x:      int,
+	y:      int,
+	width:  int,
+	height: int,
+}
