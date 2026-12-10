@@ -4,7 +4,9 @@ import "core:fmt"
 import sdl "vendor:sdl3"
 
 
-Pipeline :: sdl.GPUGraphicsPipeline
+Pipeline :: struct {
+	gpu_pipeline: ^sdl.GPUGraphicsPipeline,
+}
 
 ShaderInfo :: struct {
 	sampler_count:         u32,
@@ -14,11 +16,11 @@ ShaderInfo :: struct {
 }
 
 pipeline_create :: proc(
-	renderer: ^Renderer,
+	renderer: Renderer,
 	vertex_file, fragment_file: string,
 	vertex_shader_info: ShaderInfo,
 	fragment_shader_info: ShaderInfo,
-) -> ^Pipeline {
+) -> Pipeline {
 	vertex_shader, vert_err := shader_create(
 		renderer.device,
 		vertex_file,
@@ -75,7 +77,7 @@ pipeline_create :: proc(
 			vertex_attributes = raw_data(vertex_attributes),
 			num_vertex_attributes = 2,
 		},
-		primitive_type = .TRIANGLELIST,
+		primitive_type = .TRIANGLESTRIP,
 		rasterizer_state = {fill_mode = sdl.GPUFillMode.FILL},
 		target_info = sdl.GPUGraphicsPipelineTargetInfo {
 			num_color_targets = 1,
@@ -89,10 +91,10 @@ pipeline_create :: proc(
 	sdl.ReleaseGPUShader(renderer.device, vertex_shader)
 	sdl.ReleaseGPUShader(renderer.device, fragment_shader)
 
-	return pipeline
+	return Pipeline{gpu_pipeline = pipeline}
 }
 
 
-pipeline_destroy :: proc(renderer: ^Renderer, pipeline: ^Pipeline) {
-	sdl.ReleaseGPUGraphicsPipeline(renderer.device, pipeline)
+pipeline_destroy :: proc(renderer: Renderer, pipeline: Pipeline) {
+	sdl.ReleaseGPUGraphicsPipeline(renderer.device, pipeline.gpu_pipeline)
 }

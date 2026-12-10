@@ -12,7 +12,7 @@ Texture :: struct {
 	height:      u32,
 }
 
-texture_upload :: proc(renderer: ^Renderer, filename: string) -> Texture {
+texture_create :: proc(renderer: Renderer, filename: string) -> Texture {
 	surface := sdl.LoadPNG(strings.clone_to_cstring(filename, context.temp_allocator))
 	fmt.assertf(surface != nil, "couldn't create surface: %s", sdl.GetError())
 
@@ -96,7 +96,7 @@ texture_upload :: proc(renderer: ^Renderer, filename: string) -> Texture {
 	return Texture{gpu_texture = texture, gpu_sampler = sampler, width = width, height = height}
 }
 
-texture_destroy :: proc(renderer: ^Renderer, texture: ^Texture) {
+texture_destroy :: proc(renderer: Renderer, texture: Texture) {
 	sdl.ReleaseGPUTexture(renderer.device, texture.gpu_texture)
 	sdl.ReleaseGPUSampler(renderer.device, texture.gpu_sampler)
 }

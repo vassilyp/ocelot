@@ -17,21 +17,19 @@ main :: proc() {
 	}
 
 	renderer := gpu.renderer_create()
-	defer gpu.renderer_destroy(&renderer)
+	defer gpu.renderer_destroy(renderer)
 
-	// IMAGE STUFF
-
-	texture := gpu.texture_upload(&renderer, "./images/test.png")
-	defer gpu.texture_destroy(&renderer, &texture)
+	texture := gpu.texture_create(renderer, "./images/test.png")
+	defer gpu.texture_destroy(renderer, texture)
 
 	image_pipeline := gpu.pipeline_create(
-		&renderer,
+		renderer,
 		image_vertex_file,
 		image_fragment_file,
 		gpu.ShaderInfo{},
 		gpu.ShaderInfo{1, 0, 0, 0},
 	)
-	defer gpu.pipeline_destroy(&renderer, image_pipeline)
+	defer gpu.pipeline_destroy(renderer, image_pipeline)
 
 	texture_rectangle := gpu.Rectangle {
 		x      = 0,
@@ -40,24 +38,7 @@ main :: proc() {
 		height = 600,
 	}
 
-	// TODO all of this belongs in a 'draw rectangle sprite' call
-
-	vertices := gpu.rectangle_to_quad(renderer.window_dimensions, texture_rectangle)
-
-	vertex_buffer := gpu.buffer_vertex_create(&renderer, vertices[:])
-	defer gpu.buffer_destroy(&renderer, &vertex_buffer)
-
-	index_vertices := [6]u16{0, 1, 2, 2, 1, 3}
-	index_buffer := gpu.buffer_index_create(&renderer, index_vertices[:])
-	defer gpu.buffer_destroy(&renderer, &index_buffer)
-
-	test_sprite := gpu.Sprite {
-		vertex_buffer = vertex_buffer,
-		index_buffer  = index_buffer,
-		texture       = texture,
-	}
-
-	// end
+	test_sprite := gpu.sprite_create(renderer, texture_rectangle, texture)
 
 	game_loop: for {
 		// NOTE: this call is needed to flush events
@@ -72,8 +53,8 @@ main :: proc() {
 		// 	test
 		// }
 
-		frame := gpu.frame_begin(&renderer)
+		frame := gpu.frame_begin(renderer)
 		sprite_queue := []gpu.Sprite{test_sprite}
-		gpu.frame_end(&frame, image_pipeline, sprite_queue)
+		gpu.frame_end(frame, image_pipeline, sprite_queue)
 	}
 }

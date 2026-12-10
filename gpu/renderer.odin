@@ -40,7 +40,7 @@ renderer_create :: proc() -> Renderer {
 	}
 }
 
-renderer_destroy :: proc(renderer: ^Renderer) {
+renderer_destroy :: proc(renderer: Renderer) {
 	sdl.ReleaseWindowFromGPUDevice(renderer.device, renderer.window)
 	sdl.DestroyGPUDevice(renderer.device)
 	sdl.DestroyWindow(renderer.window)

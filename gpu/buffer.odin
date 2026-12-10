@@ -13,14 +13,14 @@ Buffer :: struct {
 
 BufferUsage :: sdl.GPUBufferUsageFlag
 
-buffer_vertex_create :: proc(renderer: ^Renderer, vertices: []Vertex) -> Buffer {
+buffer_vertex_create :: proc(renderer: Renderer, vertices: []Vertex) -> Buffer {
 	buffer_bytes := slice.to_bytes(vertices)
 	buffer := buffer_create(renderer, buffer_bytes, .VERTEX)
 	buffer.buffer_length = u32(len(vertices))
 	return buffer
 }
 
-buffer_index_create :: proc(renderer: ^Renderer, indices: []u16) -> Buffer {
+buffer_index_create :: proc(renderer: Renderer, indices: []u16) -> Buffer {
 	buffer_bytes := slice.to_bytes(indices)
 	buffer := buffer_create(renderer, buffer_bytes, .INDEX)
 	buffer.buffer_length = u32(len(indices))
@@ -29,7 +29,7 @@ buffer_index_create :: proc(renderer: ^Renderer, indices: []u16) -> Buffer {
 
 @(private)
 buffer_create :: proc(
-	renderer: ^Renderer,
+	renderer: Renderer,
 	buffer_bytes: []byte,
 	buffer_usage: BufferUsage,
 ) -> Buffer {
@@ -80,7 +80,7 @@ buffer_create :: proc(
 	return Buffer{gpu_buffer = gpu_buffer}
 }
 
-// buffer_update :: proc(renderer: ^Renderer, buffer: ^Buffer, buffer_bytes: []byte) {
+// buffer_update :: proc(renderer: Renderer, buffer: ^Buffer, buffer_bytes: []byte) {
 // 	buffer_length := len(buffer_bytes)
 // 	fmt.assertf(buffer_length > 0, "buffer length is 0")
 // 	buffer_size := u32(buffer_length / size_of(buffer_bytes[0]))
@@ -116,7 +116,7 @@ buffer_create :: proc(
 // 	)
 // }
 
-buffer_destroy :: proc(renderer: ^Renderer, buffer: ^Buffer) {
+buffer_destroy :: proc(renderer: Renderer, buffer: Buffer) {
 	sdl.ReleaseGPUBuffer(renderer.device, buffer.gpu_buffer)
 	// sdl.ReleaseGPUTransferBuffer(renderer.device, buffer.transfer_buffer)
 }

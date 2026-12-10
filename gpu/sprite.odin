@@ -1,11 +1,27 @@
 package gpu
 
-// TODO: Sprite should convert rect -> buffer
-
 Sprite :: struct {
-	index_buffer:  Buffer,
+	// TODO: keep rectangle, buffer is private??
 	vertex_buffer: Buffer,
 	texture:       Texture,
+	bounding_box:  Rectangle,
+}
+
+sprite_create :: proc(renderer: Renderer, bounding_box: Rectangle, texture: Texture) -> Sprite {
+	vertices := rectangle_to_quad(renderer.window_dimensions, bounding_box)
+
+	vertex_buffer := buffer_vertex_create(renderer, vertices[:])
+
+	sprite := Sprite {
+		vertex_buffer = vertex_buffer,
+		texture       = texture,
+	}
+
+	return sprite
+}
+
+sprite_destroy :: proc(renderer: Renderer, sprite: Sprite) {
+	buffer_destroy(renderer, sprite.vertex_buffer)
 }
 
 // TODO: this is more of a sprite thing + ndc will be in the shader!
