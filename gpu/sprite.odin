@@ -23,7 +23,7 @@ sprite_destroy :: proc(renderer: Renderer, sprite: Sprite) {
 
 sprite_draw :: proc(renderer: Renderer, frame: Frame, sprite: Sprite) {
 	vertices := convert_rectangle_to_quad(renderer.window_dimensions, sprite.bounding_box)
-	// TODO: only one command buffer submit!
+	// TODO: is this optimal?
 	update_gpu_buffer(renderer, renderer.sprite_buffer, vertices[:])
 
 	sampler_binding := []sdl.GPUTextureSamplerBinding {

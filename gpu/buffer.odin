@@ -30,8 +30,6 @@ create_buffer :: proc(renderer: Renderer, vertices: []Vertex) -> Buffer {
 		transfer_buffer = transfer_buffer,
 	}
 
-	update_gpu_buffer(renderer, buffer, vertices)
-
 	return buffer
 }
 
@@ -59,7 +57,7 @@ update_gpu_buffer :: proc(renderer: Renderer, buffer: Buffer, vertices: []Vertex
 	transfer_buffer_address := sdl.MapGPUTransferBuffer(
 		renderer.device,
 		buffer.transfer_buffer,
-		false,
+		true,
 	)
 	fmt.assertf(transfer_buffer_address != nil, "couldn't map transfer buffer: %s", sdl.GetError())
 
