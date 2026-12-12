@@ -23,12 +23,12 @@ test_position_to_ndc :: proc(t: ^testing.T) {
 	for test in cases {
 		testing.expect(
 			t,
-			abs(test.output.x - position_to_ndc(window_dimensions, test.input).x) < 0.001,
+			abs(test.output.x - convert_position_to_ndc(window_dimensions, test.input).x) < 0.001,
 			"incorrect u",
 		)
 		testing.expect(
 			t,
-			abs(test.output.y - position_to_ndc(window_dimensions, test.input).y) < 0.001,
+			abs(test.output.y - convert_position_to_ndc(window_dimensions, test.input).y) < 0.001,
 			"incorrect v",
 		)
 	}

@@ -11,6 +11,7 @@ Buffer :: struct {
 	transfer_buffer: ^sdl.GPUTransferBuffer, // used to update the gpu buffer
 }
 
+@(private)
 create_buffer :: proc(renderer: Renderer, vertices: []Vertex) -> Buffer {
 	buffer_bytes, buffer_size, buffer_length := convert_vertices_to_bytes(vertices)
 
@@ -34,8 +35,8 @@ create_buffer :: proc(renderer: Renderer, vertices: []Vertex) -> Buffer {
 	return buffer
 }
 
-// helper to get byte information from non-empty []Vertex type
 @(private)
+// helper to get byte information from non-empty []Vertex type
 convert_vertices_to_bytes :: proc(
 	vertices: []Vertex,
 ) -> (
@@ -51,6 +52,7 @@ convert_vertices_to_bytes :: proc(
 	return buffer_bytes, buffer_size, buffer_length
 }
 
+@(private)
 update_gpu_buffer :: proc(renderer: Renderer, buffer: Buffer, vertices: []Vertex) {
 	buffer_bytes, buffer_size, buffer_length := convert_vertices_to_bytes(vertices)
 
@@ -85,6 +87,7 @@ update_gpu_buffer :: proc(renderer: Renderer, buffer: Buffer, vertices: []Vertex
 	)
 }
 
+@(private)
 destroy_buffer :: proc(renderer: Renderer, buffer: Buffer) {
 	sdl.ReleaseGPUBuffer(renderer.device, buffer.gpu_buffer)
 	sdl.ReleaseGPUTransferBuffer(renderer.device, buffer.transfer_buffer)

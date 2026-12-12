@@ -13,7 +13,7 @@ Renderer :: struct {
 	sprite_buffer:     Buffer,
 }
 
-renderer_create :: proc() -> Renderer {
+create_renderer :: proc() -> Renderer {
 	init_ok := sdl.Init({.VIDEO})
 	fmt.assertf(init_ok, "Init failed: %s", sdl.GetError())
 
@@ -48,7 +48,7 @@ renderer_create :: proc() -> Renderer {
 	return renderer
 }
 
-renderer_destroy :: proc(renderer: Renderer) {
+destroy_renderer :: proc(renderer: Renderer) {
 	sdl.ReleaseWindowFromGPUDevice(renderer.device, renderer.window)
 	sdl.DestroyGPUDevice(renderer.device)
 	sdl.DestroyWindow(renderer.window)

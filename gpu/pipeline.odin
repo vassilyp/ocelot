@@ -15,13 +15,13 @@ ShaderInfo :: struct {
 	storage_texture_count: u32,
 }
 
-pipeline_create :: proc(
+create_pipeline :: proc(
 	renderer: Renderer,
 	vertex_file, fragment_file: string,
 	vertex_shader_info: ShaderInfo,
 	fragment_shader_info: ShaderInfo,
 ) -> Pipeline {
-	vertex_shader, vert_err := shader_create(
+	vertex_shader, vert_err := create_shader(
 		renderer.device,
 		vertex_file,
 		.VERTEX,
@@ -32,7 +32,7 @@ pipeline_create :: proc(
 	)
 	fmt.assertf(vert_err == Error.None, "Load shader failed: %v", vert_err)
 
-	fragment_shader, frag_err := shader_create(
+	fragment_shader, frag_err := create_shader(
 		renderer.device,
 		fragment_file,
 		.FRAGMENT,
@@ -95,6 +95,6 @@ pipeline_create :: proc(
 }
 
 
-pipeline_destroy :: proc(renderer: Renderer, pipeline: Pipeline) {
+destroy_pipeline :: proc(renderer: Renderer, pipeline: Pipeline) {
 	sdl.ReleaseGPUGraphicsPipeline(renderer.device, pipeline.gpu_pipeline)
 }

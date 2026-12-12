@@ -16,17 +16,17 @@ main :: proc() {
 		defer report_leaks(track)
 	}
 
-	renderer := gpu.renderer_create()
-	defer gpu.renderer_destroy(renderer)
+	renderer := gpu.create_renderer()
+	defer gpu.destroy_renderer(renderer)
 
-	image_pipeline := gpu.pipeline_create(
+	image_pipeline := gpu.create_pipeline(
 		renderer,
 		image_vertex_file,
 		image_fragment_file,
 		gpu.ShaderInfo{},
 		gpu.ShaderInfo{1, 0, 0, 0},
 	)
-	defer gpu.pipeline_destroy(renderer, image_pipeline)
+	defer gpu.destroy_pipeline(renderer, image_pipeline)
 
 	sprite_box := gpu.Rectangle {
 		x      = 0,
@@ -35,10 +35,7 @@ main :: proc() {
 		height = 600,
 	}
 
-	test_sprite := gpu.Sprite {
-		bounding_box = sprite_box,
-		texture      = gpu.texture_create(renderer, "./images/test.png"),
-	}
+	test_sprite := gpu.create_sprite(renderer, "./images/test.png", sprite_box)
 	defer gpu.sprite_destroy(renderer, test_sprite)
 
 	game_loop: for {
@@ -53,11 +50,10 @@ main :: proc() {
 			test_sprite.bounding_box.x -= 1
 		} else if gpu.is_key_down(.RIGHT) {
 			test_sprite.bounding_box.x += 1
-
 		}
 
-		frame := gpu.frame_begin(renderer, image_pipeline)
+		frame := gpu.begin_frame(renderer, image_pipeline)
 		gpu.sprite_draw(renderer, frame, test_sprite)
-		gpu.frame_end(frame)
+		gpu.end_frame(frame)
 	}
 }

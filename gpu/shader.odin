@@ -9,7 +9,7 @@ Error :: enum {
 
 ShaderStage :: sdl.GPUShaderStage
 
-shader_create :: proc(
+create_shader :: proc(
 	device: ^sdl.GPUDevice,
 	shader_contents: string,
 	shader_stage: ShaderStage,

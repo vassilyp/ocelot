@@ -1,12 +1,14 @@
 COMPLETED
+
 * figure out coordinates so im not having to calculate xyz, uv by hand; DONE
 * figure out index buffer or whatever so I don’t need 6 vertices; DONE
+* better sprite_draw: don't abuse buffer_upload; DONE
+* moving dog; DONE
 
 CURRENT
 
-* better sprite_draw: don't abuse buffer_upload
+* don't submit command buffer in update_gpu_buffer
 
 FUTURE
 
-* moving dog;
 * convert world coordinates to ndc inside vertex shader;

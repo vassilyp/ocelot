@@ -9,7 +9,7 @@ Frame :: struct {
 	render_pass:       ^sdl.GPURenderPass,
 }
 
-frame_begin :: proc(
+begin_frame :: proc(
 	renderer: Renderer,
 	pipeline: Pipeline,
 	clear_color: Color = {0.0, 0.0, 0.0, 1.0},
@@ -46,7 +46,7 @@ frame_begin :: proc(
 	}
 }
 
-frame_end :: proc(frame: Frame) {
+end_frame :: proc(frame: Frame) {
 	sdl.EndGPURenderPass(frame.render_pass)
 	fmt.assertf(
 		sdl.SubmitGPUCommandBuffer(frame.command_buffer),
