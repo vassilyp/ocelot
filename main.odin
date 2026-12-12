@@ -36,7 +36,7 @@ main :: proc() {
 	}
 
 	test_sprite := gpu.create_sprite(renderer, "./images/test.png", sprite_box)
-	defer gpu.sprite_destroy(renderer, test_sprite)
+	defer gpu.destroy_sprite(renderer, test_sprite)
 
 	game_loop: for {
 		// NOTE: this call is needed to flush events
@@ -52,8 +52,7 @@ main :: proc() {
 			test_sprite.bounding_box.x += 1
 		}
 
-		frame := gpu.begin_frame(renderer, image_pipeline)
-		gpu.sprite_draw(renderer, frame, test_sprite)
-		gpu.end_frame(frame)
+		sprite_array := []gpu.Sprite{test_sprite}
+		gpu.draw_frame(renderer, image_pipeline, sprite_array)
 	}
 }

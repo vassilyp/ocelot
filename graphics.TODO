@@ -4,11 +4,12 @@ COMPLETED
 * figure out index buffer or whatever so I don’t need 6 vertices; DONE
 * better sprite_draw: don't abuse buffer_upload; DONE
 * moving dog; DONE
+* don't submit command buffer in update_gpu_buffer; DONE (rewrote begin/end frame sequence)
 
 CURRENT
 
-* don't submit command buffer in update_gpu_buffer
+* convert world coordinates to ndc inside vertex shader;
 
 FUTURE
 
-* convert world coordinates to ndc inside vertex shader;
+* compress transfter/command buffer interactions into functions;

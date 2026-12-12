@@ -10,7 +10,6 @@ Renderer :: struct {
 	device:            ^sdl.GPUDevice,
 	window:            ^sdl.Window,
 	window_dimensions: Vector2,
-	sprite_buffer:     Buffer,
 }
 
 create_renderer :: proc() -> Renderer {
@@ -39,11 +38,6 @@ create_renderer :: proc() -> Renderer {
 		window            = window,
 		window_dimensions = {WINDOW_WIDTH, WINDOW_HEIGHT},
 	}
-
-	// create sprite buffer for all 2D sprites to share
-	empty_vertices := [4]Vertex{}
-	buffer := create_buffer(renderer, empty_vertices[:])
-	renderer.sprite_buffer = buffer
 
 	return renderer
 }
