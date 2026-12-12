@@ -1,33 +1,40 @@
 package gpu
 
+import sdl "vendor:sdl3"
+
 Sprite :: struct {
-	// TODO: keep rectangle, buffer is private??
-	vertex_buffer: Buffer,
-	texture:       Texture,
-	bounding_box:  Rectangle,
-}
-
-sprite_create :: proc(renderer: Renderer, bounding_box: Rectangle, texture: Texture) -> Sprite {
-	vertices := rectangle_to_quad(renderer.window_dimensions, bounding_box)
-
-	vertex_buffer := buffer_vertex_create(renderer, vertices[:])
-
-	sprite := Sprite {
-		vertex_buffer = vertex_buffer,
-		texture       = texture,
-	}
-
-	return sprite
+	texture:      Texture,
+	bounding_box: Rectangle, // world position
 }
 
 sprite_destroy :: proc(renderer: Renderer, sprite: Sprite) {
-	buffer_destroy(renderer, sprite.vertex_buffer)
+	texture_destroy(renderer, sprite.texture)
+}
+
+sprite_draw :: proc(renderer: Renderer, frame: Frame, sprite: Sprite) {
+	vertices := rectangle_to_quad(renderer.window_dimensions, sprite.bounding_box)
+	// TODO: only one command buffer submit!
+	update_gpu_buffer(renderer, renderer.sprite_buffer, vertices[:])
+
+	sampler_binding := []sdl.GPUTextureSamplerBinding {
+		{texture = sprite.texture.gpu_texture, sampler = sprite.texture.gpu_sampler},
+	}
+
+	bindings := []sdl.GPUBufferBinding{{buffer = renderer.sprite_buffer.gpu_buffer, offset = 0}}
+	sdl.BindGPUVertexBuffers(frame.render_pass, 0, raw_data(bindings), u32(len(bindings)))
+
+	sdl.BindGPUFragmentSamplers(
+		frame.render_pass,
+		0,
+		raw_data(sampler_binding),
+		u32(len(sampler_binding)),
+	)
+	sdl.DrawGPUPrimitives(frame.render_pass, renderer.sprite_buffer.num_vertices, 1, 0, 0)
 }
 
 // TODO: this is more of a sprite thing + ndc will be in the shader!
 // Convert a game rectangle into a vertex buffer quad
 rectangle_to_quad :: proc(window_dimensions: Vector2, rectangle: Rectangle) -> [4]Vertex {
-
 	top_left := Vector3 {
 		x = f32(rectangle.x),
 		y = f32(rectangle.y),

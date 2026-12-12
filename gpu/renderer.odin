@@ -10,6 +10,7 @@ Renderer :: struct {
 	device:            ^sdl.GPUDevice,
 	window:            ^sdl.Window,
 	window_dimensions: Vector2,
+	sprite_buffer:     Buffer,
 }
 
 renderer_create :: proc() -> Renderer {
@@ -33,11 +34,18 @@ renderer_create :: proc() -> Renderer {
 	window_claimed := sdl.ClaimWindowForGPUDevice(gpu_device, window)
 	fmt.assertf(window_claimed, "ClaimWindowForGPUDevice failed: %s", sdl.GetError())
 
-	return Renderer {
-		device = gpu_device,
-		window = window,
+	renderer := Renderer {
+		device            = gpu_device,
+		window            = window,
 		window_dimensions = {WINDOW_WIDTH, WINDOW_HEIGHT},
 	}
+
+	// create sprite buffer for all 2D sprites to share
+	empty_vertices := [4]Vertex{}
+	buffer := create_buffer(renderer, empty_vertices[:])
+	renderer.sprite_buffer = buffer
+
+	return renderer
 }
 
 renderer_destroy :: proc(renderer: Renderer) {

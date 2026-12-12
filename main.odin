@@ -19,9 +19,6 @@ main :: proc() {
 	renderer := gpu.renderer_create()
 	defer gpu.renderer_destroy(renderer)
 
-	texture := gpu.texture_create(renderer, "./images/test.png")
-	defer gpu.texture_destroy(renderer, texture)
-
 	image_pipeline := gpu.pipeline_create(
 		renderer,
 		image_vertex_file,
@@ -31,14 +28,18 @@ main :: proc() {
 	)
 	defer gpu.pipeline_destroy(renderer, image_pipeline)
 
-	texture_rectangle := gpu.Rectangle {
+	sprite_box := gpu.Rectangle {
 		x      = 0,
 		y      = 0,
 		width  = 800,
 		height = 600,
 	}
 
-	test_sprite := gpu.sprite_create(renderer, texture_rectangle, texture)
+	test_sprite := gpu.Sprite {
+		bounding_box = sprite_box,
+		texture      = gpu.texture_create(renderer, "./images/test.png"),
+	}
+	defer gpu.sprite_destroy(renderer, test_sprite)
 
 	game_loop: for {
 		// NOTE: this call is needed to flush events
@@ -48,13 +49,15 @@ main :: proc() {
 
 		if gpu.is_key_down(.ESCAPE) {
 			break game_loop
-		}
-		//       else if gpu.is_key_down(.LEFT) {
-		// 	test
-		// }
+		} else if gpu.is_key_down(.LEFT) {
+			test_sprite.bounding_box.x -= 1
+		} else if gpu.is_key_down(.RIGHT) {
+			test_sprite.bounding_box.x += 1
 
-		frame := gpu.frame_begin(renderer)
-		sprite_queue := []gpu.Sprite{test_sprite}
-		gpu.frame_end(frame, image_pipeline, sprite_queue)
+		}
+
+		frame := gpu.frame_begin(renderer, image_pipeline)
+		gpu.sprite_draw(renderer, frame, test_sprite)
+		gpu.frame_end(frame)
 	}
 }
