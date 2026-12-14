@@ -23,7 +23,7 @@ main :: proc() {
 		renderer,
 		image_vertex_file,
 		image_fragment_file,
-		gpu.ShaderInfo{},
+		gpu.ShaderInfo{0, 1, 0, 0},
 		gpu.ShaderInfo{1, 0, 0, 0},
 	)
 	defer gpu.destroy_pipeline(renderer, image_pipeline)

@@ -11,8 +11,9 @@ Buffer :: struct {
 }
 
 @(private)
+// Creates a vertex buffer suitable for sprites
 create_vertex_buffer :: proc(renderer: Renderer, bounding_box: Rectangle) -> Buffer {
-	vertices := convert_rectangle_to_vertices(renderer.window_dimensions, bounding_box)
+	vertices := convert_rectangle_to_vertices(bounding_box)
 	buffer_bytes, buffer_size, buffer_length := convert_vertices_to_bytes(vertices[:])
 
 	gpu_buffer := sdl.CreateGPUBuffer(renderer.device, {usage = {.VERTEX}, size = buffer_size})
@@ -33,18 +34,14 @@ create_vertex_buffer :: proc(renderer: Renderer, bounding_box: Rectangle) -> Buf
 	return buffer
 }
 
-// TODO:  ndc will be in the shader! also move to buffer
-// Convert a game rectangle into a vertex buffer quad
-convert_rectangle_to_vertices :: proc(
-	window_dimensions: Vector2,
-	rectangle: Rectangle,
-) -> [4]Vertex {
+@(private)
+// Convert a game rectangle into buffer vertices
+convert_rectangle_to_vertices :: proc(rectangle: Rectangle) -> [4]Vertex {
 	top_left := Vector3 {
 		x = f32(rectangle.x),
 		y = f32(rectangle.y),
 	}
-	ndc1 := convert_position_to_ndc(window_dimensions, top_left)
-	uv1 := Vector2 {
+	top_left_uv := Vector2 {
 		x = 0.0,
 		y = 0.0,
 	}
@@ -53,8 +50,7 @@ convert_rectangle_to_vertices :: proc(
 		x = f32(rectangle.x + rectangle.width),
 		y = f32(rectangle.y),
 	}
-	ndc2 := convert_position_to_ndc(window_dimensions, top_right)
-	uv2 := Vector2 {
+	top_right_uv := Vector2 {
 		x = 1.0,
 		y = 0.0,
 	}
@@ -63,8 +59,7 @@ convert_rectangle_to_vertices :: proc(
 		x = f32(rectangle.x),
 		y = f32(rectangle.y + rectangle.height),
 	}
-	ndc3 := convert_position_to_ndc(window_dimensions, bottom_left)
-	uv3 := Vector2 {
+	bottom_left_uv := Vector2 {
 		x = 0.0,
 		y = 1.0,
 	}
@@ -73,13 +68,17 @@ convert_rectangle_to_vertices :: proc(
 		x = f32(rectangle.x + rectangle.width),
 		y = f32(rectangle.y + rectangle.height),
 	}
-	ndc4 := convert_position_to_ndc(window_dimensions, bottom_right)
-	uv4 := Vector2 {
+	bottom_right_uv := Vector2 {
 		x = 1.0,
 		y = 1.0,
 	}
 
-	return [4]Vertex{{ndc1, uv1}, {ndc2, uv2}, {ndc3, uv3}, {ndc4, uv4}}
+	return [4]Vertex {
+		{top_left, top_left_uv},
+		{top_right, top_right_uv},
+		{bottom_left, bottom_left_uv},
+		{bottom_right, bottom_right_uv},
+	}
 }
 
 @(private)

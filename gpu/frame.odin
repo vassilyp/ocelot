@@ -4,6 +4,11 @@ import "core:fmt"
 import "core:mem"
 import sdl "vendor:sdl3"
 
+// what to feed into our vertex buffer
+Uniforms :: struct #align (16) {
+	window_size: [2]f32,
+}
+
 draw_frame :: proc(
 	renderer: Renderer,
 	pipeline: Pipeline,
@@ -19,7 +24,7 @@ draw_frame :: proc(
 	// update vertex buffer
 
 	for sprite in sprite_array {
-		vertices := convert_rectangle_to_vertices(renderer.window_dimensions, sprite.bounding_box)
+		vertices := convert_rectangle_to_vertices(sprite.bounding_box)
 		buffer_bytes, buffer_size, buffer_length := convert_vertices_to_bytes(vertices[:])
 
 		transfer_buffer_address := sdl.MapGPUTransferBuffer(
@@ -81,6 +86,12 @@ draw_frame :: proc(
 	fmt.assertf(render_pass != nil, "couldn't submit render pass: %s", sdl.GetError())
 
 	sdl.BindGPUGraphicsPipeline(render_pass, pipeline.gpu_pipeline)
+
+	// TODO: maybe the wrong place to push window data (once per frame?)
+	uniforms := Uniforms {
+		window_size = {f32(renderer.window_dimensions.x), f32(renderer.window_dimensions.y)},
+	}
+	sdl.PushGPUVertexUniformData(command_buffer, 0, &uniforms, size_of(uniforms))
 
 	// loop
 
